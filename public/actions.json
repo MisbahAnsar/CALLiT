@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {
+      "pathPattern": "/r/**",
+      "apiPath": "/api/actions/join/**"
+    }
+  ]
+}
