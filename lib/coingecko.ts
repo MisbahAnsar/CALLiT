@@ -75,7 +75,7 @@ export async function cgGet(path: string, opts?: { ttl?: number; now?: number })
   try {
     return await cgGetWith(path, config, opts)
   } catch (error) {
-    if (!(error instanceof CoinGeckoError) || (error.status !== 401 && error.status !== 403)) throw error
+    if (!(error instanceof CoinGeckoError) || (error.status !== 400 && error.status !== 401 && error.status !== 403)) throw error
     const flipped = config.tier === "pro"
       ? { tier: "demo" as const, key: config.key, base: "https://api.coingecko.com/api/v3", header: "x-cg-demo-api-key" as const }
       : { tier: "pro" as const, key: config.key, base: "https://pro-api.coingecko.com/api/v3", header: "x-cg-pro-api-key" as const }
@@ -114,7 +114,10 @@ async function cgGetWith(
         await sleep(200 * 2 ** attempt)
         continue
       }
-      if (!res.ok) throw new CoinGeckoError(`coingecko ${res.status}`, res.status)
+      if (!res.ok) {
+        const detail = (await res.text()).slice(0, 180).replaceAll(key, "[key]")
+        throw new CoinGeckoError(`coingecko ${res.status} ${detail}`, res.status)
+      }
       const json: unknown = await res.json()
       if (opts?.ttl) cache.set(path, { expires: now + opts.ttl, value: json })
       return json
