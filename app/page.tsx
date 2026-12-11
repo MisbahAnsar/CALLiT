@@ -1,9 +1,7 @@
-import dynamic from "next/dynamic"
 import Link from "next/link"
+import { ArenaLoader } from "@/components/arena-loader"
 import { LiveBoard } from "@/components/live-board"
 import { RevealDemo } from "@/components/reveal-demo"
-
-const Arena = dynamic(() => import("@/components/arena").then((mod) => mod.Arena), { ssr: false })
 
 const steps = [
   ["01", "pick", "sol, jup, bonk, or any solana token deep enough that a thin pool cannot be pushed."],
@@ -15,7 +13,7 @@ export default function HomePage() {
   return (
     <div className="relative space-y-16 pt-4 sm:pt-8">
       <div className="pointer-events-none fixed inset-0 z-0">
-        <Arena />
+        <ArenaLoader />
       </div>
       <section className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rise space-y-6">
