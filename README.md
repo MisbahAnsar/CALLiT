@@ -19,26 +19,63 @@ Open http://localhost:3000.
 
 The app expects Postgres (`DATABASE_URL`). Migrations live in `drizzle/0000_init.sql` and are applied by `pnpm db:migrate`. `pnpm db:seed` checks the connection and prints the curated token list. It does not insert rooms.
 
-## Environment
+## Environment variables
 
-Copy `.env.example`. Every secret is read from the environment. None are hardcoded.
+Every name in this section is listed in [`.env.example`](.env.example). The values in that file are placeholders only. Do not commit a filled-in `.env`. The app reads each one from the environment and hardcodes none of them.
 
-| Name | Where | Purpose |
-| --- | --- | --- |
-| `COINGECKO_API_KEY` | server | CoinGecko key, sent only as a header |
-| `COINGECKO_API_TIER` | server | `demo` or `pro` |
-| `DATABASE_URL` | server | Postgres, Neon or local |
-| `SOLANA_RPC_URL` | server | RPC used to send and confirm memos |
-| `NEXT_PUBLIC_SOLANA_RPC_URL` | browser | RPC for the wallet adapter |
-| `NEXT_PUBLIC_SOLANA_CLUSTER` | both | `devnet` by default |
-| `FEE_PAYER_SECRET_KEY` | server | base58 devnet keypair that pays memo fees |
-| `SETTLER_SECRET_KEY` | server | reserved for the optional escrow settler |
-| `NEXT_PUBLIC_ESCROW_PROGRAM_ID` | browser | leave empty to keep pots off |
-| `SESSION_SECRET` | server | signs the httpOnly session cookie |
-| `CRON_SECRET` | server | bearer token for `/api/cron/settle` |
-| `NEXT_PUBLIC_APP_URL` | both | public origin, used for share cards |
+On Vercel, the project is `callit`. Set the secrets there for Production, Preview, and Development. The one exception is `DATABASE_URL`: that value is written by the Neon Postgres integration on the same project. Do not paste a database URL into git, into `.env.example`, or into chat.
 
-`FEE_PAYER_SECRET_KEY` and `SETTLER_SECRET_KEY` are refused if the cluster is mainnet.
+Locally, after the project is linked, `vercel env pull .env.local` copies the Vercel values. Next.js loads that file. `pnpm db:migrate` does not, so pass `DATABASE_URL` into that command from the pulled file.
+
+`FEE_PAYER_SECRET_KEY` and `SETTLER_SECRET_KEY` are refused if `NEXT_PUBLIC_SOLANA_CLUSTER` is mainnet.
+
+### `COINGECKO_API_KEY`
+
+From the CoinGecko developer dashboard: [coingecko.com/en/developers/dashboard](https://www.coingecko.com/en/developers/dashboard). A Demo key and a Pro key are different credentials. Server only. The client in `lib/coingecko.ts` sends it as `x-cg-demo-api-key` or `x-cg-pro-api-key`, never in the query string, and never under a `NEXT_PUBLIC_` name. This is already set on the Vercel project for production and preview.
+
+### `COINGECKO_API_TIER`
+
+You set this to match the key above. `demo` uses `https://api.coingecko.com/api/v3`. `pro` (Analyst and above) uses `https://pro-api.coingecko.com/api/v3`. It is not issued by CoinGecko as a separate secret. It is the plan name you type, and `.env.example` shows `demo`. Already set on the Vercel project next to the key.
+
+### `DATABASE_URL`
+
+Comes only from Vercel. The Neon Postgres integration on the `callit` project injects it. The store is named `callit`, on Neon's free plan, and is connected to production, preview, and development. The app uses it in `lib/db/index.ts`. `pnpm db:migrate` runs `drizzle/0000_init.sql` against it. The line in `.env.example` is a local Postgres placeholder for someone who is not using that integration. Do not replace the Vercel value with a hand-copied string.
+
+### `SOLANA_RPC_URL`
+
+The server RPC used to build, send, and confirm memo transactions. `.env.example` uses the public devnet endpoint `https://api.devnet.solana.com`, which needs no account. A dedicated endpoint, if you want one, comes from that provider's dashboard (Helius, QuickNode, Triton, or similar). Server only. Do not put a provider secret in a public variable.
+
+### `NEXT_PUBLIC_SOLANA_RPC_URL`
+
+The same cluster, for the wallet adapter in the browser. `.env.example` uses the public devnet URL. Because of the `NEXT_PUBLIC_` prefix, this value is visible in the client bundle. Use a URL you are willing to publish.
+
+### `NEXT_PUBLIC_SOLANA_CLUSTER`
+
+`devnet`, `testnet`, or `mainnet-beta`. `.env.example` sets `devnet`. This is a label, not a credential. The fee payer and settler keys are refused on mainnet.
+
+### `FEE_PAYER_SECRET_KEY`
+
+A devnet keypair secret, encoded as a base58 string. Generate it with `solana-keygen new`, or export an existing devnet wallet. Fund that address with a little devnet SOL from [faucet.solana.com](https://faucet.solana.com). The server co-signs memo transactions with this key so a player needs no SOL. Server only. Never commit it.
+
+### `SETTLER_SECRET_KEY`
+
+A second devnet keypair, created the same way. It is only used if the optional escrow program is deployed and a pot is turned on. While `NEXT_PUBLIC_ESCROW_PROGRAM_ID` is empty, the app does not read it. Server only. Refused on mainnet.
+
+### `NEXT_PUBLIC_ESCROW_PROGRAM_ID`
+
+The program id printed by `anchor deploy --provider.cluster devnet`. `.env.example` leaves it empty, which keeps pots hidden. The id is public. Set it on Vercel only after that deploy.
+
+### `SESSION_SECRET`
+
+Not from a third party. Generate a long random string, for example `openssl rand -base64 32`. It signs the httpOnly sign-in cookie. Server only.
+
+### `CRON_SECRET`
+
+Another random string, generated the same way. Vercel Cron calls `/api/cron/settle` with `Authorization: Bearer <CRON_SECRET>` when this variable is set on the project. The daily schedule is in `vercel.json`. Server only.
+
+### `NEXT_PUBLIC_APP_URL`
+
+The public origin of this site, with no trailing slash. `.env.example` uses `http://localhost:3000` for local dev. On Vercel, set it to the production origin, `https://callit-mauve.vercel.app`, unless a custom domain replaces that. Share cards and the join blink use it. It is public.
 
 ## Tests
 
@@ -99,7 +136,9 @@ Trust model, stated plainly: the server stores guesses in order to reveal them, 
 
 ## Live
 
-The live URL is added here once the Vercel project is connected and the env vars from `.env.example` are set.
+https://callit-mauve.vercel.app
+
+Rooms and practice need `DATABASE_URL` from the Vercel Neon integration, plus the other variables in `.env.example`, before they can save anything. The landing page does not.
 
 ## Demo
 
