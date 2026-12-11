@@ -20,6 +20,7 @@ export function jsonError(error: unknown): Response {
     return Response.json({ error: error.message }, { status: 400 })
   }
   if (error instanceof CoinGeckoError) {
+    console.error(error.message)
     const status = error.message.includes("not set") ? 503 : 502
     return Response.json({ error: "price data is unavailable right now" }, { status })
   }

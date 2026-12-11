@@ -21,10 +21,10 @@ export function coinGeckoConfig(env: NodeJS.ProcessEnv = process.env): {
   base: string
   header: "x-cg-pro-api-key" | "x-cg-demo-api-key"
 } {
-  const tier: Tier = env.COINGECKO_API_TIER === "pro" ? "pro" : "demo"
+  const tier: Tier = env.COINGECKO_API_TIER?.trim().toLowerCase() === "pro" ? "pro" : "demo"
   return {
     tier,
-    key: env.COINGECKO_API_KEY ?? "",
+    key: (env.COINGECKO_API_KEY ?? "").trim(),
     base: tier === "pro" ? "https://pro-api.coingecko.com/api/v3" : "https://api.coingecko.com/api/v3",
     header: tier === "pro" ? "x-cg-pro-api-key" : "x-cg-demo-api-key",
   }
@@ -71,7 +71,25 @@ export async function cgGet(path: string, opts?: { ttl?: number; now?: number })
   }
   if (process.env.CALLIT_FIXTURES === "1" && !fetchImpl) return fixtureFor(path)
 
-  const { base, header, key } = coinGeckoConfig()
+  const config = coinGeckoConfig()
+  try {
+    return await cgGetWith(path, config, opts)
+  } catch (error) {
+    if (!(error instanceof CoinGeckoError) || (error.status !== 401 && error.status !== 403)) throw error
+    const flipped = config.tier === "pro"
+      ? { tier: "demo" as const, key: config.key, base: "https://api.coingecko.com/api/v3", header: "x-cg-demo-api-key" as const }
+      : { tier: "pro" as const, key: config.key, base: "https://pro-api.coingecko.com/api/v3", header: "x-cg-pro-api-key" as const }
+    console.error(`coingecko ${error.status} as ${config.tier}, retrying as ${flipped.tier}`)
+    return cgGetWith(path, flipped, opts)
+  }
+}
+
+async function cgGetWith(
+  path: string,
+  config: ReturnType<typeof coinGeckoConfig>,
+  opts?: { ttl?: number; now?: number },
+): Promise<unknown> {
+  const { base, header, key } = config
   if (!key) throw new CoinGeckoError("COINGECKO_API_KEY is not set")
   const url = `${base}${path}`
   if (url.includes(key)) throw new CoinGeckoError("refusing to put the api key in the url")
