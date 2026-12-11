@@ -34,6 +34,7 @@
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
+    "three": "^0.187.0",
     "tweetnacl": "^1.0.3",
     "zod": "^4.6.7"
   },
@@ -44,6 +45,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",

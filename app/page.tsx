@@ -1,6 +1,9 @@
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { LiveBoard } from "@/components/live-board"
 import { RevealDemo } from "@/components/reveal-demo"
+
+const Arena = dynamic(() => import("@/components/arena").then((mod) => mod.Arena), { ssr: false })
 
 const steps = [
   ["01", "pick", "sol, jup, bonk, or any solana token deep enough that a thin pool cannot be pushed."],
@@ -10,9 +13,12 @@ const steps = [
 
 export default function HomePage() {
   return (
-    <div className="space-y-16 pt-4 sm:pt-8">
-      <section className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="space-y-6">
+    <div className="relative space-y-16 pt-4 sm:pt-8">
+      <div className="pointer-events-none fixed inset-0 z-0">
+        <Arena />
+      </div>
+      <section className="relative z-10 grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="rise space-y-6">
           <p className="hud">price call · solana devnet</p>
           <h1 className="display max-w-xl text-6xl sm:text-8xl">
             guess the price.
@@ -43,10 +49,12 @@ export default function HomePage() {
             ))}
           </div>
         </div>
-        <LiveBoard />
+        <div className="rise-late">
+          <LiveBoard />
+        </div>
       </section>
 
-      <section className="grid gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-3">
+      <section className="relative z-10 grid gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-3">
         {steps.map(([n, title, body]) => (
           <article key={n} className="bg-card p-5 sm:p-6">
             <p className="hud text-gold">{n}</p>
@@ -56,7 +64,7 @@ export default function HomePage() {
         ))}
       </section>
 
-      <section className="space-y-4">
+      <section className="relative z-10 space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="hud">sample round</p>
