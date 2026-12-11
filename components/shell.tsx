@@ -9,13 +9,14 @@ import { AppWallet, WalletButton } from "./wallet"
 export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <AppWallet>
-      <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-4 pb-16 sm:px-6">
+      <div className="relative mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-16 sm:px-6">
         <a className="skip" href="#content">
           skip to content
         </a>
-        <header className="flex flex-wrap items-center justify-between gap-3 py-5">
-          <Link href="/" className="display text-3xl">
-            call it
+        <header className="sticky top-0 z-30 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b border-line/70 bg-paper/80 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6">
+          <Link href="/" className="flex items-center gap-3">
+            <span className="live-dot" />
+            <span className="display text-3xl">call it</span>
           </Link>
           <nav className="flex flex-wrap items-center gap-3 text-sm">
             <Link href="/practice">practice</Link>
@@ -45,19 +46,19 @@ function subscribeTheme(onStoreChange: () => void) {
 }
 
 function ThemeToggle() {
-  const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.classList.contains("dark"), () => false)
+  const light = useSyncExternalStore(subscribeTheme, () => document.documentElement.classList.contains("light"), () => false)
   return (
     <button
       type="button"
       className="chip"
-      aria-label="toggle dark mode"
+      aria-label="toggle color mode"
       onClick={() => {
-        const next = !document.documentElement.classList.contains("dark")
-        document.documentElement.classList.toggle("dark", next)
-        localStorage.setItem("theme", next ? "dark" : "light")
+        const next = !document.documentElement.classList.contains("light")
+        document.documentElement.classList.toggle("light", next)
+        localStorage.setItem("theme", next ? "light" : "dark")
       }}
     >
-      {dark ? "light" : "dark"}
+      {light ? "dark" : "light"}
     </button>
   )
 }

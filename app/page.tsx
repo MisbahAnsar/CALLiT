@@ -1,20 +1,26 @@
 import Link from "next/link"
-import { Mascot } from "@/components/mascot"
+import { LiveBoard } from "@/components/live-board"
 import { RevealDemo } from "@/components/reveal-demo"
+
+const steps = [
+  ["01", "pick", "sol, jup, bonk, or any solana token deep enough that a thin pool cannot be pushed."],
+  ["02", "seal", "one usd number. hashed into a solana memo before anyone else can see it. no sol required."],
+  ["03", "candle", "the 1-minute close at the settle time. closest error wins. ties share first."],
+]
 
 export default function HomePage() {
   return (
-    <div className="space-y-10 pt-6 sm:pt-12">
-      <section className="grid items-end gap-8 sm:grid-cols-[1.3fr_0.7fr]">
+    <div className="space-y-16 pt-4 sm:pt-8">
+      <section className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="space-y-6">
-          <p className="text-sm uppercase tracking-[0.18em] text-muted">a room. a token. one number.</p>
+          <p className="hud">price call · solana devnet</p>
           <h1 className="display max-w-xl text-6xl sm:text-8xl">
             guess the price.
             <br />
             closest wins.
           </h1>
           <p className="max-w-md text-lg leading-8 text-muted">
-            seal a usd call before the clock runs out. when the candle closes, the nearest guess takes it. no sol needed to play.
+            a room, a token, one number. seal it before the clock. when the candle closes, the nearest call takes the round.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link href="/practice" className="btn btn-primary" data-testid="practice-now">
@@ -24,23 +30,40 @@ export default function HomePage() {
               create a room
             </Link>
           </div>
+          <div className="grid max-w-lg grid-cols-3 gap-4 pt-2">
+            {[
+              ["0", "sol to play"],
+              ["1", "guess each"],
+              ["50", "players max"],
+            ].map(([n, label]) => (
+              <div key={label}>
+                <p className="price text-2xl text-gold">{n}</p>
+                <p className="hud mt-1">{label}</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex items-end justify-start sm:justify-end">
-          <Mascot className="h-28 w-28" />
-        </div>
+        <LiveBoard />
       </section>
-      <RevealDemo />
-      <section className="grid gap-4 sm:grid-cols-3">
-        {[
-          ["1. pick a token", "sol, jup, bonk, or any solana token with real liquidity."],
-          ["2. seal a number", "one guess. it is hashed onchain before anyone can see it."],
-          ["3. the candle decides", "the 1-minute close at settle time. closest error wins."],
-        ].map(([title, body]) => (
-          <article key={title} className="card p-5">
-            <h2 className="display text-3xl">{title}</h2>
+
+      <section className="grid gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-3">
+        {steps.map(([n, title, body]) => (
+          <article key={n} className="bg-card p-5 sm:p-6">
+            <p className="hud text-gold">{n}</p>
+            <h2 className="display mt-3 text-4xl">{title}</h2>
             <p className="mt-3 text-sm leading-6 text-muted">{body}</p>
           </article>
         ))}
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="hud">sample round</p>
+            <h2 className="display text-5xl">the call.</h2>
+          </div>
+        </div>
+        <RevealDemo />
       </section>
     </div>
   )

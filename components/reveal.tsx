@@ -59,7 +59,7 @@ export function Reveal({
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-sm text-muted">the call on {symbol}</p>
-          <h2 className="display text-5xl sm:text-6xl">{line ? formatUsd(price) : "…"}</h2>
+          <h2 className="display text-5xl text-gold sm:text-6xl">{line ? formatUsd(price) : "…"}</h2>
         </div>
         <Mascot mood={line ? "win" : "idle"} className="h-16 w-16" />
       </div>

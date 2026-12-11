@@ -3,31 +3,33 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --paper: #f4f0e8;
-  --ink: #1b2430;
-  --muted: #5d6b7a;
-  --line: #e3d9cc;
-  --sky: #d7ebf8;
-  --sky-deep: #2b74d6;
-  --blush: #f6d7cc;
-  --mint: #d5efe3;
-  --gold: #f3d48a;
-  --card: #fffcf7;
-  --shadow: 0 18px 50px rgba(55, 74, 96, 0.08);
+  --paper: #07080d;
+  --ink: #f6f3ec;
+  --muted: #9aa3b2;
+  --line: rgba(246, 243, 236, 0.12);
+  --sky: #142033;
+  --sky-deep: #8eb6ff;
+  --blush: #3a2428;
+  --mint: #12382c;
+  --gold: #f5c451;
+  --live: #3dff9a;
+  --card: #10131a;
+  --shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
 }
 
-.dark {
-  --paper: #10161e;
-  --ink: #f4efe6;
-  --muted: #a9b4c2;
-  --line: #2a3544;
-  --sky: #1a3146;
-  --sky-deep: #8ebfff;
-  --blush: #3a2c28;
-  --mint: #1b3330;
-  --gold: #6a5430;
-  --card: #18212c;
-  --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+.light {
+  --paper: #f6f1e8;
+  --ink: #16181d;
+  --muted: #5c6572;
+  --line: rgba(22, 24, 29, 0.12);
+  --sky: #d7ebf8;
+  --sky-deep: #2457b5;
+  --blush: #f6d7cc;
+  --mint: #d7efe4;
+  --gold: #c9922a;
+  --live: #0f8f55;
+  --card: #fffdf8;
+  --shadow: 0 18px 50px rgba(40, 32, 16, 0.08);
 }
 
 @theme inline {
@@ -40,9 +42,10 @@
   --color-blush: var(--blush);
   --color-mint: var(--mint);
   --color-gold: var(--gold);
+  --color-live: var(--live);
   --color-card: var(--card);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-serif), "Iowan Old Style", Georgia, serif;
+  --font-serif: var(--font-serif), Georgia, serif;
   --font-mono: var(--font-mono), ui-monospace, monospace;
 }
 
@@ -52,28 +55,66 @@ body {
   margin: 0;
   min-height: 100%;
   background:
-    radial-gradient(900px 480px at 100% -10%, var(--sky), transparent 60%),
-    radial-gradient(700px 420px at -10% 110%, var(--blush), transparent 55%),
+    radial-gradient(700px 420px at 85% -10%, rgba(245, 196, 81, 0.14), transparent 55%),
+    radial-gradient(600px 400px at -10% 100%, rgba(61, 255, 154, 0.06), transparent 50%),
     var(--paper);
   color: var(--ink);
   font-family: var(--font-sans);
 }
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(circle at 50% 20%, black, transparent 75%);
+  opacity: 0.35;
+}
 a { color: inherit; }
-button, input { font: inherit; }
-::selection { background: var(--gold); }
+button, input { font: inherit; color: inherit; }
+::selection { background: var(--gold); color: #111; }
 
 .display {
   font-family: var(--font-serif);
   font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 0.92;
+  letter-spacing: -0.035em;
+  line-height: 0.9;
 }
 .price { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.hud {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .card {
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 22px;
   box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+}
+.stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(180deg, rgba(245, 196, 81, 0.08), transparent 32%),
+    var(--card);
+  box-shadow: var(--shadow);
+}
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  pointer-events: none;
 }
 .btn {
   display: inline-flex;
@@ -86,33 +127,45 @@ button, input { font: inherit; }
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 120ms ease, background 120ms ease;
+  transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
 }
 .btn:active { transform: translateY(1px) scale(0.99); }
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.btn-primary { background: var(--ink); color: var(--paper); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--gold); color: #14120c; font-weight: 600; }
 .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
 .btn-mint { background: var(--mint); color: var(--ink); }
 .field {
   width: 100%;
   min-height: 52px;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--card) 80%, white);
+  background: color-mix(in srgb, var(--paper) 70%, black);
   color: var(--ink);
   padding: 0 14px;
 }
-.dark .field { background: #121922; }
-.field:focus { outline: 2px solid var(--sky-deep); outline-offset: 2px; }
+.light .field { background: white; }
+.field:focus { outline: 2px solid var(--gold); outline-offset: 2px; }
 .chip {
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--card) 70%, transparent);
+  background: transparent;
+  color: var(--ink);
   border-radius: 999px;
   min-height: 40px;
   padding: 0 14px;
   cursor: pointer;
 }
-.chip[data-on="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip[data-on="true"] { background: var(--gold); color: #14120c; border-color: var(--gold); }
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--live);
+  box-shadow: 0 0 0 0 rgba(61, 255, 154, 0.7);
+  animation: ping 1.8s ease-out infinite;
+}
+@keyframes ping {
+  70% { box-shadow: 0 0 0 8px rgba(61, 255, 154, 0); }
+}
 .mascot { image-rendering: pixelated; animation: bob 2.4s ease-in-out infinite; }
 .mascot.win { animation: hop 0.7s ease; }
 .mascot.lose { animation: none; transform: translateY(4px) rotate(-6deg); }
@@ -127,9 +180,5 @@ button, input { font: inherit; }
     scroll-behavior: auto !important;
   }
 }
-.skip {
-  position: absolute;
-  left: 12px;
-  top: -40px;
-}
+.skip { position: absolute; left: 12px; top: -40px; }
 .skip:focus { top: 12px; background: var(--card); padding: 8px 12px; z-index: 20; }

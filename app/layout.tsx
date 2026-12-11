@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
 }
 
-const themeBoot = `try{var t=localStorage.getItem("theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark")}catch(e){}`
+const themeBoot = `try{if(localStorage.getItem("theme")==="light")document.documentElement.classList.add("light")}catch(e){}`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
